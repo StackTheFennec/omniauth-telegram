@@ -1,6 +1,8 @@
 require "bundler/setup"
 require "omniauth/telegram"
 require "byebug"
+require "rack/protection"
+require "uri"
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure

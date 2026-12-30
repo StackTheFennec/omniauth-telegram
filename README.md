@@ -27,6 +27,8 @@ end
 
 ## Configuring
 
+Start authentication with a CSRF-protected `POST` to `/auth/telegram`. The callback requires the state from that request in the same session, and OmniAuth consumes it on callback. Set `expiration_time` in seconds to limit the age of Telegram's signed response. The default is 86,400 seconds.
+
 You can customise the button (more info on telegram's api website):
 
 ```ruby
@@ -38,7 +40,7 @@ end
 
 ## Supported Rubies
 
-- Ruby MRI (2.0+)
+- Ruby MRI (2.5+)
 
 ## License
 
