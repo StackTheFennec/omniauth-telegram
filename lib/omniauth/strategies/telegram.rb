@@ -1,6 +1,7 @@
 require 'omniauth'
 require 'openssl'
 require 'base64'
+require 'securerandom'
 
 module OmniAuth
   module Strategies
@@ -13,11 +14,15 @@ module OmniAuth
       option :bot_name, nil
       option :bot_secret, nil
       option :button_config, {}
+      option :expiration_time, 86_400
 
       REQUIRED_FIELDS = %w[id hash]
       HASH_FIELDS     = %w[auth_date first_name id last_name photo_url username]
 
       def request_phase
+        @state = SecureRandom.hex(24)
+        remember_sign_in(@state)
+
         html = <<-HTML
           <!DOCTYPE html>
           <html>
@@ -45,11 +50,21 @@ module OmniAuth
       end
 
       def callback_phase
+        return fail!(:csrf_detected) unless remembered_sign_in
+
         if error = check_errors
           fail!(error)
         else
           super
         end
+      end
+
+      def callback_url
+        "#{full_host}#{callback_path}?state=#{@state}"
+      end
+
+      def callback_sign_in_key
+        request.params['state']
       end
 
       uid do
@@ -89,7 +104,7 @@ module OmniAuth
       end
 
       def check_session
-        Time.now.to_i - request.params["auth_date"].to_i <= 86400
+        Time.now.to_i - request.params["auth_date"].to_i <= options.expiration_time.to_i
       end
 
       def self.calculate_signature(secret, params)
